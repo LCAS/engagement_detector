@@ -1,0 +1,13 @@
+# Environment for the Python 3 / ROS-free port of the engagement detector.
+# REQUIRES Python 3.11 (tensorflow-macos 2.15 has no 3.12 wheels).
+# These pins are load-bearing — see README. Do not upgrade casually:
+#  - tensorflow-macos 2.15 is the LAST version bundling Keras 2; the pretrained
+#    lstm_10_50_runsigm_runsigm.h5 does not load under Keras 3.
+#  - Keras-Applications 1.0.8 provides ResNeXt50, which modern TF dropped.
+#  - numpy <2 required by TF 2.15.
+tensorflow-macos==2.15.0
+Keras-Applications==1.0.8
+numpy==1.26.4
+opencv-python==4.11.0.86
+pillow==12.3.0
+h5py==3.16.0
