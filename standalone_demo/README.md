@@ -11,6 +11,9 @@ Pipeline: `10 frames -> ResNeXt50 (2048-d features/frame) -> LSTM -> engagement 
 - `webcam_demo.py` — live webcam demo with an on-screen score overlay.
 - `test_resnext.py` — checks just the ResNeXt50 feature extractor.
 - `requirements.txt` — exact pins for the fragile TF/Keras combo (see comments inside).
+- `engagement_service.py` — localhost HTTP service exposing the detector (see below).
+- `run_service.sh` — launcher for the service (uses the local venv, works from any cwd).
+- `test_service.py` — round-trip regression test for the service.
 - `.venv/` — the isolated Python 3.11 environment (not committed; recreate as below).
 
 ## Setup
@@ -51,3 +54,21 @@ On macOS the first run triggers a **camera-permission prompt** for your terminal
 (System Settings > Privacy & Security > Camera). Allow it, then re-run.
 
 The first run also downloads the ResNeXt50 ImageNet weights (~90 MB) once.
+
+## Score service (for consuming apps)
+
+`engagement_service.py` exposes the detector to other processes (e.g. apps on a
+different Python version) over localhost HTTP:
+
+```bash
+./run_service.sh                # serves http://127.0.0.1:8100 once models load
+./run_service.sh --port 8200    # alternative port
+```
+
+- `GET /health` → `{"status": "ok"}` (answers only once the model is ready)
+- `POST /score` with `{"frames": [<base64 JPEG> x10, chronological]}` →
+  `{"score": <float 0..1>}`; frames are decoded as BGR (OpenCV convention)
+- Refuses to start without the real weights unless `--allow-standin` (test only)
+
+Regression test: `.venv/bin/python test_service.py` (starts its own instance
+on port 8199, no camera needed).
