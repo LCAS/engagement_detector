@@ -101,6 +101,9 @@ def main():
     global DETECTOR
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8100)
+    ap.add_argument("--host", default="127.0.0.1",
+                    help="bind address; default localhost-only. Use 0.0.0.0 to "
+                         "serve LAN clients (e.g. the app running on the robot's Pi)")
     ap.add_argument("--allow-standin", action="store_true",
                     help="serve even without the real .h5 (testing only)")
     args = ap.parse_args()
@@ -115,9 +118,9 @@ def main():
             sys.exit(1)
         print("[startup] WARNING: serving STAND-IN scores (--allow-standin).", flush=True)
 
-    server = HTTPServer(("127.0.0.1", args.port), Handler)
-    print("[startup] ready on http://127.0.0.1:%d (GET /health, POST /score)"
-          % args.port, flush=True)
+    server = HTTPServer((args.host, args.port), Handler)
+    print("[startup] ready on http://%s:%d (GET /health, POST /score)"
+          % (args.host, args.port), flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
