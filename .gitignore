@@ -1,0 +1,13 @@
+# Python virtual environments
+.venv/
+standalone_demo/.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Model weights (large; obtained via download, not committed)
+models/*.h5
+
+# macOS
+.DS_Store
